@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1613" />
   <title>Rope Swing</title>
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="style.css?v=20261203a" />
 </head>
 <body>
@@ -147,9 +151,9 @@
           </svg>
         </div>
         <h2 class="rotate-title">ROTATE TO LANDSCAPE</h2>
-        <p class="rotate-subtitle">Turn your phone sideways, or tap below to play in landscape view.</p>
-        <button type="button" id="btn-lock-landscape" class="game-btn primary-btn rotate-fs-btn">PLAY IN LANDSCAPE</button>
-        <p class="rotate-hint hidden" id="rotate-lock-hint">Landscape view enabled.</p>
+        <p class="rotate-subtitle">Please turn your device horizontally for the single-screen arena.</p>
+        <button type="button" id="btn-lock-landscape" class="game-btn primary-btn rotate-fs-btn">ROTATE &amp; ENTER FULLSCREEN</button>
+        <p class="rotate-hint hidden" id="rotate-lock-hint">Please turn your phone sideways — auto-rotate is locked in this browser.</p>
       </div>
     </div>
 

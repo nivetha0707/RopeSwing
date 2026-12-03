@@ -210,12 +210,18 @@
       if (box) box.classList.toggle('hidden', !show);
     },
 
+    requestFull(target) {
+      if (!target || !target.requestFullscreen) return Promise.reject();
+      try {
+        return target.requestFullscreen({ navigationUI: 'hide' });
+      } catch (_) {
+        return target.requestFullscreen();
+      }
+    },
+
     toggleFullscreen() {
       if (!document.fullscreenElement) {
-        const target = document.documentElement;
-        if (target.requestFullscreen) {
-          target.requestFullscreen().catch(() => {});
-        }
+        this.requestFull(document.documentElement).catch(() => {});
       } else if (document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
@@ -223,11 +229,33 @@
     },
 
     enterLandscapeFullscreen() {
-      // Use CSS virtual-landscape directly instead of requestFullscreen() so mobile
-      // browsers never show the persistent system "to exit full screen..." banner.
-      document.body.classList.add('virtual-landscape');
-      this.game.handleResize();
-      this.updateOrientationPrompt();
+      const target = document.documentElement;
+      const hint = document.getElementById('rotate-lock-hint');
+      if (target.requestFullscreen) {
+        this.requestFull(target)
+          .then(() => {
+            if (global.screen && global.screen.orientation && global.screen.orientation.lock) {
+              return global.screen.orientation.lock('landscape').catch(() => {
+                document.body.classList.add('virtual-landscape');
+                if (hint) hint.classList.remove('hidden');
+              });
+            }
+            document.body.classList.add('virtual-landscape');
+          })
+          .catch(() => {
+            document.body.classList.add('virtual-landscape');
+            if (hint) hint.classList.remove('hidden');
+          })
+          .finally(() => {
+            this.game.handleResize();
+            this.updateOrientationPrompt();
+          });
+      } else {
+        document.body.classList.add('virtual-landscape');
+        if (hint) hint.classList.remove('hidden');
+        this.game.handleResize();
+        this.updateOrientationPrompt();
+      }
     },
 
     isPortraitGameplayView() {
