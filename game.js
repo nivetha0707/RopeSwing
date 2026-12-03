@@ -133,6 +133,7 @@
         this.elapsedTime = (this.elapsedTime || 0) + dt;
         RS.HUD.update(dt, this, RS.Player);
         RS.Player.update(dt, RS.Obstacles.platforms, RS.GAME_INFO.virtualWidth);
+      RS.Obstacles.update(dt, RS.Player);
       RS.Entities.update(dt, RS.Player, (gem, bobY) => {
         this.gemsCollected += 1;
         this.score += 50;

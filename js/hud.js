@@ -128,6 +128,56 @@
       }
     },
 
-    renderDebug() {}
+    renderDebug(ctx, game, player) {
+      if (!RS.Input.debugMode) return;
+      ctx.save();
+
+      // Platforms AABB
+      ctx.strokeStyle = 'rgba(92, 225, 230, 0.75)';
+      ctx.lineWidth = 1.5;
+      const plats = RS.Obstacles.platforms;
+      for (let i = 0; i < plats.length; i++) {
+        ctx.strokeRect(plats[i].x, plats[i].y, plats[i].w, plats[i].h);
+      }
+
+      // Moving blockers hitboxes
+      ctx.strokeStyle = 'rgba(255, 93, 115, 0.9)';
+      const blockers = RS.Obstacles.blockers;
+      for (let i = 0; i < blockers.length; i++) {
+        const b = blockers[i];
+        if (b.type === 'vertical_oscillator') {
+          ctx.strokeRect(b.curX + 4, b.curY + 4, Math.max(8, b.w - 8), Math.max(8, b.h - 8));
+        } else {
+          ctx.beginPath();
+          ctx.arc(b.curX, b.curY, Math.max(6, (b.radius || 18) - 4), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Player hitbox
+      ctx.strokeStyle = '#ffd86b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(player.x, player.y, player.w, player.h);
+
+      // Velocity vector
+      const cx = player.x + player.w * 0.5;
+      const cy = player.y + player.h * 0.5;
+      ctx.strokeStyle = '#5ce1e6';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + player.vx * 0.2, cy + player.vy * 0.2);
+      ctx.stroke();
+
+      // Readout panel
+      ctx.fillStyle = 'rgba(8, 12, 24, 0.8)';
+      ctx.fillRect(14, 78, 285, 76);
+      ctx.fillStyle = '#5ce1e6';
+      ctx.font = '12px monospace';
+      ctx.fillText(`STATE: ${game.state}  LVL: ${game.currentLevelId}`, 24, 98);
+      ctx.fillText(`POS: (${Math.round(player.x)}, ${Math.round(player.y)})  VEL: (${Math.round(player.vx)}, ${Math.round(player.vy)})`, 24, 116);
+      ctx.fillText(`GROUNDED: ${player.grounded}  SWING: ${player.isSwinging}  CHAIN: ${player.swingChainCount}`, 24, 134);
+      ctx.restore();
+    }
+
   };
 })(window);
