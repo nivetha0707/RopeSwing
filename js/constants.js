@@ -21,4 +21,23 @@
     GAME_OVER: 'GAME_OVER',
     VICTORY: 'VICTORY'
   });
+
+  RS.PHYSICS = {
+    playerWidth: 30,
+    playerHeight: 44,
+    gravity: 1480,
+    runAccel: 2300,
+    airAccel: 1450,
+    maxRunSpeed: 295,
+    groundFriction: 14.5,
+    airDrag: 1.4,
+    jumpVelocity: -545,
+    jumpCutMultiplier: 0.55,
+    coyoteTime: 0.11,
+    jumpBufferTime: 0.13,
+    substepDistance: 12,
+    invulnDuration: 1.35,
+    maxLives: 3,
+    pitFallY: 758
+  };
 })(window);

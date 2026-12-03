@@ -22,6 +22,7 @@
       RS.UI.init(this);
       this.handleResize();
       RS.World.init(RS.GAME_INFO.virtualWidth, RS.GAME_INFO.virtualHeight);
+      RS.Player.reset(88, 446);
       RS.Input.init();
 
       global.addEventListener('resize', () => this.handleResize());
@@ -54,6 +55,9 @@
 
     update(dt) {
       RS.World.update(dt);
+      if (this.state === RS.STATES.PLAYING) {
+        RS.Player.update(dt, RS.GAME_INFO.virtualWidth);
+      }
       RS.Input.consumeFrameEdges();
     },
 
@@ -69,6 +73,8 @@
       RS.World.renderBackground(ctx);
       if (this.state === RS.STATES.MENU || this.state === RS.STATES.LEVEL_SELECT) {
         RS.World.renderMenuShowcase(ctx, ch > cw);
+      } else if (this.state === RS.STATES.PLAYING) {
+        RS.Player.render(ctx);
       }
       ctx.restore();
     },
