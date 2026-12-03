@@ -671,6 +671,28 @@ body {
 }
 
 
+.stat-item.timer-warn .stat-value {
+  color: var(--warning);
+}
+
+.stat-item.timer-danger .stat-value {
+  color: var(--danger);
+  animation: timerPulse 0.65s ease-in-out infinite;
+}
+
+@keyframes timerPulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+
 .chain-item .stat-value {
   color: var(--gold);
 }

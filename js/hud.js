@@ -50,6 +50,7 @@
       if (this.elLevelNumber && levelInfo) this.elLevelNumber.textContent = 'LEVEL ' + levelInfo.id;
       if (this.elLevelName && levelInfo) this.elLevelName.textContent = levelInfo.name.toUpperCase();
       if (this.elObjective && levelDef) this.elObjective.textContent = levelDef.objective;
+      if (this.elTimerLabel) this.elTimerLabel.textContent = levelDef && levelDef.timeLimit ? 'LIMIT' : 'TIME';
     },
 
     setVisible(visible) {
@@ -114,7 +115,25 @@
     update(dt, game, player) {
       this.displayedScore = game.score || 0;
       if (this.elScore) this.elScore.textContent = String(this.displayedScore);
-      if (this.elTimer) this.elTimer.textContent = this.formatCountUp(game.elapsedTime || 0);
+      if (this.elTimer) {
+        if (game.currentLevelData && game.currentLevelData.timeLimit) {
+          this.elTimer.textContent = this.formatTime(game.remainingTime);
+          if (this.elTimerWrap) {
+            this.elTimerWrap.classList.toggle('timer-danger', game.remainingTime <= 5);
+            this.elTimerWrap.classList.toggle(
+              'timer-warn',
+              game.remainingTime > 5 && game.remainingTime <= 15
+            );
+          }
+        } else {
+          this.elTimer.textContent = this.formatCountUp(game.elapsedTime);
+          if (this.elTimerWrap) {
+            this.elTimerWrap.classList.remove('timer-warn', 'timer-danger');
+          }
+        }
+      }
+
+
       if (this.elLives) {
         let html = '';
         for (let i = 0; i < RS.PHYSICS.maxLives; i++) {

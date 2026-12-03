@@ -11,6 +11,8 @@
     currentLevelInfo: RS.LEVEL_CATALOG[0],
     currentLevelData: null,
     elapsedTime: 0,
+    remainingTime: 0,
+    lastCountdownTick: 999,
     score: 0,
     gemsCollected: 0,
     shownTutorialIdx: -1,
@@ -60,6 +62,8 @@
       this.currentLevelData = RS.Levels.get(this.currentLevelId);
       RS.World.theme = this.currentLevelData.theme;
       this.elapsedTime = 0;
+      this.remainingTime = this.currentLevelData.timeLimit || 0;
+      this.lastCountdownTick = 999;
       this.score = 0;
       RS.Obstacles.reset(this.currentLevelData);
       RS.Entities.reset(this.currentLevelData);
@@ -110,6 +114,8 @@
         RS.HUD.showNotice('Anchor Chain x' + chainCount + '!', 1.5);
       };
       this.elapsedTime = 0;
+      this.remainingTime = this.currentLevelData.timeLimit || 0;
+      this.lastCountdownTick = 999;
       this.score = 0;
       RS.HUD.showNotice('Level Restarted', 1.2);
     },
@@ -132,6 +138,13 @@
       RS.World.update(dt);
       if (this.state === RS.STATES.PLAYING) {
         this.elapsedTime = (this.elapsedTime || 0) + dt;
+        if (this.currentLevelData && this.currentLevelData.timeLimit) {
+          this.remainingTime = Math.max(0, this.remainingTime - dt);
+          if (this.remainingTime <= 0) {
+            this.triggerGameOver("Time's Up! Beat the 60s clock across Clockwork Gorge.");
+            return;
+          }
+        }
         RS.HUD.update(dt, this, RS.Player);
         RS.Player.update(dt, RS.Obstacles.platforms, RS.GAME_INFO.virtualWidth);
       RS.Obstacles.update(dt, RS.Player);
