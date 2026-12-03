@@ -62,6 +62,7 @@
       this.currentLevelInfo = RS.LEVEL_CATALOG.find((l) => l.id === this.currentLevelId) || RS.LEVEL_CATALOG[0];
       this.currentLevelData = RS.Levels.get(this.currentLevelId);
       RS.World.theme = this.currentLevelData.theme;
+      RS.World.clearParticles();
       this.elapsedTime = 0;
       this.remainingTime = this.currentLevelData.timeLimit || 0;
       this.lastCountdownTick = 999;
@@ -188,7 +189,8 @@
       } else if (this.state === RS.STATES.PLAYING) {
         RS.Obstacles.render(ctx, RS.World.theme);
         RS.Entities.render(ctx, RS.Player);
-        RS.Player.render(ctx);
+        RS.Player.render(ctx, RS.Obstacles.platforms);
+        RS.World.renderParticles(ctx);
       }
       ctx.restore();
     },
