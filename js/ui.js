@@ -12,7 +12,9 @@
       this.screens = {
         [RS.STATES.MENU]: document.getElementById('screen-menu'),
         [RS.STATES.LEVEL_SELECT]: document.getElementById('screen-level-select'),
-        [RS.STATES.INSTRUCTIONS]: document.getElementById('screen-instructions')
+        [RS.STATES.INSTRUCTIONS]: document.getElementById('screen-instructions'),
+        [RS.STATES.LEVEL_COMPLETE]: document.getElementById('screen-level-complete'),
+        [RS.STATES.GAME_OVER]: document.getElementById('screen-game-over')
       };
       this.bindEvents();
       this.syncSoundButton();
@@ -28,9 +30,14 @@
     },
 
     bindEvents() {
-      this.bind('btn-play', () => {
-        this.game.setState(RS.STATES.PLAYING);
-      });
+      this.bind('btn-play', () => this.game.startLevel(RS.SaveSystem.data.highestUnlockedLevel || 1));
+      this.bind('btn-complete-next', () => this.game.startLevel(Math.min(2, this.game.currentLevelId + 1)));
+      this.bind('btn-complete-replay', () => this.game.startLevel(this.game.currentLevelId));
+      this.bind('btn-complete-menu', () => this.game.setState(RS.STATES.MENU));
+      this.bind('btn-gameover-retry', () => this.game.startLevel(this.game.currentLevelId));
+      this.bind('btn-gameover-menu', () => this.game.setState(RS.STATES.MENU));
+      this.bind('btn-intro-dismiss', () => this.game.dismissIntro());
+      this.bind('btn-tutorial-dismiss', () => RS.HUD.hideTutorial());
       this.bind('btn-level-select', () => {
         this.renderLevelCards();
         this.game.setState(RS.STATES.LEVEL_SELECT);
@@ -81,6 +88,38 @@
         grid.appendChild(card);
       });
     },
+
+    showLevelComplete(levelInfo, stats) {
+      const medalEl = document.getElementById('complete-medal');
+      const titleEl = document.getElementById('complete-title');
+      const summaryEl = document.getElementById('complete-summary');
+      const statsEl = document.getElementById('complete-stats');
+
+      if (medalEl) medalEl.textContent = stats.medal + ' MEDAL';
+      if (titleEl) titleEl.textContent = 'LEVEL ' + levelInfo.id + ' COMPLETE';
+      if (summaryEl) summaryEl.textContent = levelInfo.name + ' Cleared!';
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="summary-stat"><span>SCORE</span><strong>${stats.score}</strong></div>
+          <div class="summary-stat"><span>TIME</span><strong>${RS.HUD.formatCountUp(stats.time)}</strong></div>
+          <div class="summary-stat"><span>GEMS</span><strong>${stats.gems} / ${stats.totalGems}</strong></div>
+          <div class="summary-stat"><span>LIVES</span><strong>${stats.lives} / ${RS.PHYSICS.maxLives}</strong></div>
+        `;
+      }
+    },
+
+    showGameOver(reason, stats) {
+      const summaryEl = document.getElementById('gameover-summary');
+      const statsEl = document.getElementById('gameover-stats');
+      if (summaryEl) summaryEl.textContent = reason || 'Better luck on your next swing!';
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="summary-stat"><span>SCORE</span><strong>${stats.score}</strong></div>
+          <div class="summary-stat"><span>GEMS</span><strong>${stats.gems} / ${stats.totalGems}</strong></div>
+        `;
+      }
+    },
+
 
     updateState(newState) {
       Object.keys(this.screens).forEach((key) => {

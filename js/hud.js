@@ -68,6 +68,30 @@
       return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     },
 
+    showIntro(title, desc) {
+      if (!this.elIntroBanner) return;
+      if (this.elIntroTitle) this.elIntroTitle.textContent = title.toUpperCase();
+      if (this.elIntroDesc) this.elIntroDesc.textContent = desc;
+      this.elIntroBanner.classList.remove('hidden');
+    },
+
+    hideIntro() {
+      if (this.elIntroBanner) this.elIntroBanner.classList.add('hidden');
+    },
+
+    showTutorial(text) {
+      if (!this.elTutorialBanner || !this.elTutorialText || !text) return;
+      this.elTutorialText.textContent = text;
+      this.elTutorialBanner.classList.remove('hidden');
+      this.tutorialFadeTimer = 5.5;
+    },
+
+    hideTutorial() {
+      if (this.elTutorialBanner) this.elTutorialBanner.classList.add('hidden');
+      this.tutorialFadeTimer = 0;
+    },
+
+
     showNotice(text, duration) {
       if (!text) return;
       this.noticeQueue.push({ text, duration: duration || 2.1 });

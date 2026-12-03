@@ -73,8 +73,21 @@
       <!-- Center Notice Toast -->
       <div class="hud-notice hidden" id="hud-notice" role="status" aria-live="polite"></div>
 
+      <!-- Level Intro Banner -->
+      <div class="intro-banner hidden" id="level-intro-banner">
+        <div class="intro-title" id="intro-title">CANOPY CROSSING</div>
+        <p class="intro-desc" id="intro-desc"></p>
+        <button type="button" id="btn-intro-dismiss" class="game-btn primary-btn compact-btn">START SWINGING</button>
+      </div>
+
+
       <div class="hud-bottom-area">
         <div class="hud-bottom-stack">
+          <div class="tutorial-banner hidden" id="tutorial-banner">
+            <span id="tutorial-text"></span>
+            <button type="button" id="btn-tutorial-dismiss" class="tutorial-close" aria-label="Dismiss tip">✕</button>
+          </div>
+          <div class="hud-bottom-hint" id="hud-hint">
           <div class="hud-bottom-hint" id="hud-hint">
             A/D or Arrows Move &amp; Pump · W/↑ Jump · Hold Space or Click Swing · R Restart · Esc Pause · F3 Debug
           </div>
@@ -131,6 +144,35 @@
         </div>
       </div>
     </div>
+
+    <!-- Level Complete Overlay -->
+    <div id="screen-level-complete" class="screen-overlay hidden" role="dialog" aria-label="Level Complete">
+      <div class="modal-card">
+        <div class="medal-badge" id="complete-medal">GOLD MEDAL</div>
+        <h2 class="modal-title gold-text" id="complete-title">LEVEL COMPLETE</h2>
+        <p class="modal-subtitle" id="complete-summary">Canopy Crossing Cleared!</p>
+        <div class="summary-grid" id="complete-stats"></div>
+        <div class="vertical-actions">
+          <button type="button" id="btn-complete-next" class="game-btn primary-btn">CONTINUE TO LEVEL 2</button>
+          <button type="button" id="btn-complete-replay" class="game-btn">REPLAY LEVEL</button>
+          <button type="button" id="btn-complete-menu" class="game-btn secondary-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="screen-game-over" class="screen-overlay hidden" role="dialog" aria-label="Game Over">
+      <div class="modal-card compact-card">
+        <h2 class="modal-title danger-text">RUN ENDED</h2>
+        <p class="modal-subtitle" id="gameover-summary">You lost all lives in the canyon.</p>
+        <div class="summary-grid" id="gameover-stats"></div>
+        <div class="vertical-actions">
+          <button type="button" id="btn-gameover-retry" class="game-btn primary-btn">RETRY LEVEL</button>
+          <button type="button" id="btn-gameover-menu" class="game-btn secondary-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script defer src="js/constants.js"></script>

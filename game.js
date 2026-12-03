@@ -12,6 +12,9 @@
     currentLevelData: null,
     elapsedTime: 0,
     score: 0,
+    gemsCollected: 0,
+    shownTutorialIdx: -1,
+    introTimer: 0,
     lastFrameTime: 0,
     viewScale: 1,
     viewOffsetX: 0,
@@ -56,7 +59,41 @@
       RS.Entities.reset(this.currentLevelData);
       RS.Player.reset(this.currentLevelData.spawn.x, this.currentLevelData.spawn.y);
       RS.HUD.resetRun(this.currentLevelInfo, this.currentLevelData);
+      RS.HUD.showIntro(this.currentLevelInfo.name, this.currentLevelData.introDesc);
+      this.introTimer = 3.8;
+      if (this.currentLevelData.tutorials && this.currentLevelData.tutorials.length > 0) {
+        this.shownTutorialIdx = 0;
+        RS.HUD.showTutorial(this.currentLevelData.tutorials[0]);
+      }
       this.setState(RS.STATES.PLAYING);
+    },
+
+    dismissIntro() {
+      if (this.state === RS.STATES.PLAYING) {
+        this.introTimer = 0;
+        RS.HUD.hideIntro();
+      }
+    },
+
+    triggerGameOver(reason) {
+      if (this.state !== RS.STATES.PLAYING) return;
+      RS.UI.showGameOver(reason, { score: this.score, gems: this.gemsCollected, totalGems: (this.currentLevelData.gems || []).length });
+      this.setState(RS.STATES.GAME_OVER);
+    },
+
+    computeMedal(timeTaken, gems, totalGems) {
+      const target = this.currentLevelInfo.targetTime || 40;
+      if (timeTaken <= target && gems >= totalGems) return 'GOLD';
+      if (timeTaken <= target * 1.45 || gems >= Math.ceil(totalGems * 0.5)) return 'SILVER';
+      return 'BRONZE';
+    },
+
+    handlePortalReached() {
+      if (this.state !== RS.STATES.PLAYING) return;
+      const totalGems = (this.currentLevelData.gems || []).length;
+      const stats = { score: this.score, time: this.elapsedTime, gems: this.gemsCollected, totalGems, lives: RS.Player.lives, medal: this.computeMedal(this.elapsedTime, this.gemsCollected, totalGems) };
+      RS.UI.showLevelComplete(this.currentLevelInfo, stats);
+      this.setState(RS.STATES.LEVEL_COMPLETE);
     },
 
     restartLevel() {
@@ -86,7 +123,7 @@
         this.elapsedTime = (this.elapsedTime || 0) + dt;
         RS.HUD.update(dt, this, RS.Player);
         RS.Player.update(dt, RS.Obstacles.platforms, RS.GAME_INFO.virtualWidth);
-      RS.Entities.update(dt, RS.Player, () => this.setState(RS.STATES.LEVEL_COMPLETE));
+      RS.Entities.update(dt, RS.Player, () => this.handlePortalReached());
       }
       RS.Input.consumeFrameEdges();
     },
