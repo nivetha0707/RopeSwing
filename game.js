@@ -31,7 +31,12 @@
       RS.UI.init(this);
       this.handleResize();
       RS.World.init(RS.GAME_INFO.virtualWidth, RS.GAME_INFO.virtualHeight);
-      RS.Player.reset(88, 446);
+      RS.Player.onChainIncrement = (chainCount, anchor) => {
+        const bonus = 100 * Math.max(1, chainCount - 1);
+        this.score += bonus;
+        RS.Entities.addPopup(anchor.x, anchor.y - 26, 'CHAIN x' + chainCount + '! +' + bonus, '#ffd86b');
+        RS.HUD.showNotice('Anchor Chain x' + chainCount + '!', 1.5);
+      };
       RS.Input.init();
 
       global.addEventListener('resize', () => this.handleResize());
@@ -97,7 +102,12 @@
     },
 
     restartLevel() {
-      RS.Player.reset(88, 446);
+      RS.Player.onChainIncrement = (chainCount, anchor) => {
+        const bonus = 100 * Math.max(1, chainCount - 1);
+        this.score += bonus;
+        RS.Entities.addPopup(anchor.x, anchor.y - 26, 'CHAIN x' + chainCount + '! +' + bonus, '#ffd86b');
+        RS.HUD.showNotice('Anchor Chain x' + chainCount + '!', 1.5);
+      };
       this.elapsedTime = 0;
       this.score = 0;
       RS.HUD.showNotice('Level Restarted', 1.2);
@@ -123,7 +133,11 @@
         this.elapsedTime = (this.elapsedTime || 0) + dt;
         RS.HUD.update(dt, this, RS.Player);
         RS.Player.update(dt, RS.Obstacles.platforms, RS.GAME_INFO.virtualWidth);
-      RS.Entities.update(dt, RS.Player, () => this.handlePortalReached());
+      RS.Entities.update(dt, RS.Player, (gem, bobY) => {
+        this.gemsCollected += 1;
+        this.score += 50;
+        RS.Entities.addPopup(gem.x, bobY - 14, '+50', '#5ce1e6');
+      }, () => this.handlePortalReached());
       }
       RS.Input.consumeFrameEdges();
     },

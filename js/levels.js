@@ -31,7 +31,15 @@
           { id: 'l1_a3', x: 930, y: 245, range: 240, minLen: 75, maxLen: 230 },
           { id: 'l1_a4', x: 1065, y: 230, range: 235, minLen: 75, maxLen: 225 }
         ],
-        gems: [],
+        gems: [
+          { id: 'l1_g1', x: 305, y: 425 },
+          { id: 'l1_g2', x: 365, y: 392 },
+          { id: 'l1_g3', x: 645, y: 418 },
+          { id: 'l1_g4', x: 710, y: 382 },
+          { id: 'l1_g5', x: 960, y: 405 },
+          { id: 'l1_g6', x: 1095, y: 360 }
+        ],
+
         blockers: [],
         signposts: [
           { x: 215, y: 430, text: 'HOLD SPACE / CLICK TO SWING →' },
