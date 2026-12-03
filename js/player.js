@@ -44,7 +44,16 @@
       }
     },
 
-    update(dt, worldW) {
+    onLifeLost: null,
+
+    loseLife(reason) {
+      if (this.invulnTimer > 0) return false;
+      this.lives = Math.max(0, this.lives - 1);
+      if (this.onLifeLost) this.onLifeLost(reason);
+      return true;
+    },
+
+    update(dt, platforms, worldW) {
       this.animTime += dt;
       const moveX = RS.Input.getMoveX();
       if (moveX !== 0) this.facing = moveX;
@@ -80,14 +89,11 @@
       }
 
       this.vy = Math.min(920, this.vy + RS.PHYSICS.gravity * dt);
-      this.x = Math.max(0, Math.min(worldW - this.w, this.x + this.vx * dt));
-      this.y += this.vy * dt;
-      if (this.y >= 490 - this.h) {
-        this.y = 490 - this.h;
-        this.vy = 0;
-        this.grounded = true;
-      } else {
-        this.grounded = false;
+      RS.Physics.moveAndCollidePlatforms(this, platforms || [], dt, worldW);
+      RS.Physics.sanitizePlayerMotion(this);
+
+      if (this.y > RS.PHYSICS.pitFallY) {
+        this.loseLife('Fell into the canyon abyss!');
       }
 
       const leanTarget = this.grounded ? (this.vx / RS.PHYSICS.maxRunSpeed) * 0.08 : (this.vx / 450) * 0.16;

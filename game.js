@@ -56,7 +56,7 @@
     update(dt) {
       RS.World.update(dt);
       if (this.state === RS.STATES.PLAYING) {
-        RS.Player.update(dt, RS.GAME_INFO.virtualWidth);
+        RS.Player.update(dt, [{ x: 28, y: 490, w: 320, h: 230 }], RS.GAME_INFO.virtualWidth);
       }
       RS.Input.consumeFrameEdges();
     },
