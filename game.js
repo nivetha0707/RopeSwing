@@ -77,6 +77,7 @@
         RS.HUD.showTutorial(this.currentLevelData.tutorials[0]);
       }
       this.setState(RS.STATES.PLAYING);
+      RS.AudioManager.startMusic(this.currentLevelData.theme);
     },
 
     handleLifeLost(reason) {
@@ -98,6 +99,7 @@
 
     triggerGameOver(reason) {
       if (this.state !== RS.STATES.PLAYING) return;
+      RS.AudioManager.playGameOver();
       RS.UI.showGameOver(reason, { score: this.score, gems: this.gemsCollected, totalGems: (this.currentLevelData.gems || []).length });
       this.setState(RS.STATES.GAME_OVER);
     },
@@ -114,6 +116,7 @@
       const totalGems = (this.currentLevelData.gems || []).length;
       const stats = { score: this.score, time: this.elapsedTime, gems: this.gemsCollected, totalGems, lives: RS.Player.lives, medal: this.computeMedal(this.elapsedTime, this.gemsCollected, totalGems) };
       RS.SaveSystem.completeLevel(this.currentLevelId, stats);
+      RS.AudioManager.playLevelComplete();
       RS.UI.showLevelComplete(this.currentLevelInfo, stats);
       this.setState(RS.STATES.LEVEL_COMPLETE);
     },
