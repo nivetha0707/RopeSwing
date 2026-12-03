@@ -17,6 +17,9 @@
     isSwinging: false,
     activeAnchor: null,
     ropeLength: 0,
+    lastAnchorId: null,
+    swingChainCount: 0,
+    onChainIncrement: null,
     lives: RS.PHYSICS.maxLives,
     invulnTimer: 0,
     visualAngle: 0,
@@ -56,13 +59,24 @@
       this.activeAnchor = anchor;
       this.ropeLength = RS.Physics.clamp(Math.hypot(handX - anchor.x, handY - anchor.y), anchor.minLen || 70, anchor.maxLen || 235);
       this.grounded = false;
+      if (this.lastAnchorId && this.lastAnchorId !== anchor.id) {
+        this.swingChainCount += 1;
+        if (this.onChainIncrement) this.onChainIncrement(this.swingChainCount, anchor);
+      } else if (!this.lastAnchorId) {
+        this.swingChainCount = 1;
+      }
+      this.lastAnchorId = anchor.id;
       return true;
     },
 
-    releaseRope() {
+    releaseRope(withJumpHop) {
       if (!this.isSwinging) return;
+      const released = this.activeAnchor;
       this.isSwinging = false;
       this.activeAnchor = null;
+      if (released) RS.Entities.markReleasedAnchor(released.id);
+      if (withJumpHop) this.vy = Math.min(this.vy, -420);
+      else if (this.vy < 70) this.vy += RS.PHYSICS.releasePopVy;
     },
 
     loseLife(reason) {
@@ -113,8 +127,16 @@
         this.vy *= RS.PHYSICS.jumpCutMultiplier;
       }
 
-      this.vy = Math.min(920, this.vy + RS.PHYSICS.gravity * dt);
-      RS.Physics.moveAndCollidePlatforms(this, platforms || [], dt, worldW);
+      if (this.isSwinging && this.activeAnchor) {
+        RS.Physics.stepPendulumSwing(this, this.activeAnchor, this.ropeLength, moveX, platforms || [], dt, worldW);
+      } else {
+        this.vy = Math.min(920, this.vy + RS.PHYSICS.gravity * dt);
+        RS.Physics.moveAndCollidePlatforms(this, platforms || [], dt, worldW);
+        if (this.grounded) {
+          this.swingChainCount = 0;
+          this.lastAnchorId = null;
+        }
+      }
       RS.Physics.sanitizePlayerMotion(this);
 
       if (this.y > RS.PHYSICS.pitFallY) {

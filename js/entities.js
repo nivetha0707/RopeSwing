@@ -6,7 +6,14 @@
   RS.Entities = {
     anchors: [],
     targetAnchor: null,
+    lastReleasedAnchorId: null,
+    regrabTimer: 0,
     animTime: 0,
+
+    markReleasedAnchor(anchorId) {
+      this.lastReleasedAnchorId = anchorId;
+      this.regrabTimer = RS.PHYSICS.regrabCooldown;
+    },
 
     reset(levelDef) {
       this.anchors = (levelDef.anchors || []).map((a) => ({ ...a }));
@@ -22,6 +29,7 @@
       for (let i = 0; i < this.anchors.length; i++) {
         const a = this.anchors[i];
         const d = Math.hypot(handX - a.x, handY - a.y);
+        if (this.regrabTimer > 0 && a.id === this.lastReleasedAnchorId) continue;
         if (d <= a.range && d < bestScore) {
           bestScore = d;
           best = a;
@@ -33,6 +41,7 @@
 
     update(dt, player) {
       this.animTime += dt;
+      if (this.regrabTimer > 0) this.regrabTimer = Math.max(0, this.regrabTimer - dt);
       this.targetAnchor = player.isSwinging ? player.activeAnchor : this.findCandidateAnchor(player);
     },
 
