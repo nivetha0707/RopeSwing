@@ -60,34 +60,61 @@
       btn.setAttribute('aria-label', on ? 'Sound On' : 'Sound Off');
     },
 
+    refreshMenuSummary() {
+      const el = document.getElementById('menu-stats-badge');
+      if (!el) return;
+      const cleared = RS.SaveSystem.getCompletedLevelsCount();
+      const total = RS.LEVEL_CATALOG.length;
+      const bestTotal = RS.SaveSystem.getBestTotalScore();
+      el.textContent = `LEVELS CLEARED: ${cleared}/${total} · BEST SCORE: ${bestTotal}`;
+    },
+
+
     renderLevelCards() {
       const grid = document.getElementById('level-cards-grid');
       if (!grid) return;
-      const levels = [
-        { id: 1, name: 'Canopy Crossing', desc: 'Training · No Time Pressure' },
-        { id: 2, name: 'Clockwork Gorge', desc: 'Medium · Moving Blockers & Tighter Timing' }
-      ];
+      const save = RS.SaveSystem.data;
       grid.innerHTML = '';
-      levels.forEach((lvl) => {
+
+      for (let i = 0; i < RS.LEVEL_CATALOG.length; i++) {
+        const lvl = RS.LEVEL_CATALOG[i];
         const unlocked = RS.SaveSystem.isLevelUnlocked(lvl.id);
+        const cleared = RS.SaveSystem.isLevelCompleted(lvl.id);
+        const bestScore = Number(save.bestScores[lvl.id]) || 0;
+        const bestTime = Number(save.bestTimes[lvl.id]);
+        const bestGems = Number(save.bestGems[lvl.id]) || 0;
+        const bestMedal = save.bestMedals[lvl.id] || '—';
+
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'level-card' + (unlocked ? '' : ' locked');
+        card.className = 'level-card' + (unlocked ? '' : ' locked') + (cleared ? ' cleared' : '');
         card.disabled = !unlocked;
         card.innerHTML = `
           <div class="level-card-top">
             <span class="level-num">LEVEL ${lvl.id}</span>
-            <span class="level-badge ${unlocked ? 'badge-open' : 'badge-locked'}">${unlocked ? 'UNLOCKED' : 'LOCKED'}</span>
+            <span class="level-badge ${unlocked ? (cleared ? 'badge-cleared' : 'badge-open') : 'badge-locked'}">
+              ${unlocked ? (cleared ? bestMedal : 'UNLOCKED') : 'LOCKED'}
+            </span>
           </div>
           <h3 class="level-card-title">${lvl.name}</h3>
-          <p class="level-card-desc">${lvl.desc}</p>
+          <p class="level-card-desc">${lvl.summary}</p>
+          <div class="level-card-meta">
+            <span>Score: <strong>${bestScore}</strong></span>
+            <span>Gems: <strong>${bestGems}/${lvl.totalGems}</strong></span>
+            <span>Best: <strong>${Number.isFinite(bestTime) ? RS.HUD.formatCountUp(bestTime) : '--:--'}</strong></span>
+          </div>
         `;
+
         if (unlocked) {
-          card.addEventListener('click', () => this.game.setState(RS.STATES.PLAYING));
+          card.addEventListener('click', () => {
+            if (RS.AudioManager && RS.AudioManager.playClick) RS.AudioManager.playClick();
+            this.game.startLevel(lvl.id);
+          });
         }
         grid.appendChild(card);
-      });
+      }
     },
+
 
     showLevelComplete(levelInfo, stats) {
       const medalEl = document.getElementById('complete-medal');

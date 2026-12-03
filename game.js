@@ -113,6 +113,7 @@
       if (this.state !== RS.STATES.PLAYING) return;
       const totalGems = (this.currentLevelData.gems || []).length;
       const stats = { score: this.score, time: this.elapsedTime, gems: this.gemsCollected, totalGems, lives: RS.Player.lives, medal: this.computeMedal(this.elapsedTime, this.gemsCollected, totalGems) };
+      RS.SaveSystem.completeLevel(this.currentLevelId, stats);
       RS.UI.showLevelComplete(this.currentLevelInfo, stats);
       this.setState(RS.STATES.LEVEL_COMPLETE);
     },
