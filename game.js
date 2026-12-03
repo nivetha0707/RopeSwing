@@ -72,9 +72,13 @@
     },
 
     handleResize() {
-      const isVirtualLs = document.body.classList.contains('virtual-landscape');
       const rawW = (global.visualViewport && global.visualViewport.width) || global.innerWidth;
       const rawH = (global.visualViewport && global.visualViewport.height) || global.innerHeight;
+      // If user physically rotated phone to landscape, exit virtual-landscape automatically
+      if (rawW > rawH && document.body.classList.contains('virtual-landscape')) {
+        document.body.classList.remove('virtual-landscape');
+      }
+      const isVirtualLs = document.body.classList.contains('virtual-landscape');
       const w = Math.max(320, isVirtualLs ? rawH : rawW);
       const h = Math.max(240, isVirtualLs ? rawW : rawH);
       const dpr = Math.min(global.devicePixelRatio || 1, 2);

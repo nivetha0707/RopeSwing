@@ -1000,6 +1000,14 @@ body {
   pointer-events: none;
 }
 
+body.is-touch #btn-toggle-fullscreen {
+  display: none;
+}
+
+body.is-touch .settings-actions-grid {
+  grid-template-columns: 1fr;
+}
+
 body.is-touch .hud-bottom-stack {
   max-width: min(44vw, 330px);
   bottom: 6px;

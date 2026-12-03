@@ -223,33 +223,11 @@
     },
 
     enterLandscapeFullscreen() {
-      const target = document.documentElement;
-      const hint = document.getElementById('rotate-lock-hint');
-      if (target.requestFullscreen) {
-        target.requestFullscreen()
-          .then(() => {
-            if (global.screen && global.screen.orientation && global.screen.orientation.lock) {
-              return global.screen.orientation.lock('landscape').catch(() => {
-                document.body.classList.add('virtual-landscape');
-                if (hint) hint.classList.remove('hidden');
-              });
-            }
-            document.body.classList.add('virtual-landscape');
-          })
-          .catch(() => {
-            document.body.classList.add('virtual-landscape');
-            if (hint) hint.classList.remove('hidden');
-          })
-          .finally(() => {
-            this.game.handleResize();
-            this.updateOrientationPrompt();
-          });
-      } else {
-        document.body.classList.add('virtual-landscape');
-        if (hint) hint.classList.remove('hidden');
-        this.game.handleResize();
-        this.updateOrientationPrompt();
-      }
+      // Use CSS virtual-landscape directly instead of requestFullscreen() so mobile
+      // browsers never show the persistent system "to exit full screen..." banner.
+      document.body.classList.add('virtual-landscape');
+      this.game.handleResize();
+      this.updateOrientationPrompt();
     },
 
     isPortraitGameplayView() {
