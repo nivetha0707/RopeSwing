@@ -1,0 +1,76 @@
+(function (global) {
+  'use strict';
+
+  const RS = (global.RS = global.RS || {});
+
+  RS.Game = {
+    canvas: null,
+    ctx: null,
+    state: RS.STATES.MENU,
+    lastFrameTime: 0,
+    viewScale: 1,
+    viewOffsetX: 0,
+    viewOffsetY: 0,
+
+    init() {
+      this.canvas = document.getElementById('game-canvas');
+      this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+      if (!this.canvas || !this.ctx) return;
+
+      this.handleResize();
+      RS.World.init(RS.GAME_INFO.virtualWidth, RS.GAME_INFO.virtualHeight);
+      RS.Input.init();
+
+      global.addEventListener('resize', () => this.handleResize());
+      global.addEventListener('orientationchange', () => setTimeout(() => this.handleResize(), 80));
+
+      this.lastFrameTime = performance.now();
+      requestAnimationFrame((ts) => this.loop(ts));
+    },
+
+    handleResize() {
+      const w = Math.max(320, global.innerWidth);
+      const h = Math.max(240, global.innerHeight);
+      const dpr = Math.min(global.devicePixelRatio || 1, 2);
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+
+      const vw = RS.GAME_INFO.virtualWidth;
+      const vh = RS.GAME_INFO.virtualHeight;
+      this.viewScale = Math.min(this.canvas.width / vw, this.canvas.height / vh);
+      this.viewOffsetX = (this.canvas.width - vw * this.viewScale) * 0.5;
+      this.viewOffsetY = (this.canvas.height - vh * this.viewScale) * 0.5;
+    },
+
+    update(dt) {
+      RS.World.update(dt);
+      RS.Input.consumeFrameEdges();
+    },
+
+    render() {
+      const ctx = this.ctx;
+      const cw = this.canvas.width;
+      const ch = this.canvas.height;
+      ctx.save();
+      ctx.fillStyle = '#091512';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.translate(this.viewOffsetX, this.viewOffsetY);
+      ctx.scale(this.viewScale, this.viewScale);
+      RS.World.renderBackground(ctx);
+      ctx.restore();
+    },
+
+    loop(ts) {
+      const rawDt = (ts - this.lastFrameTime) / 1000;
+      this.lastFrameTime = ts;
+      const dt = Math.min(Math.max(rawDt, 0), 0.05);
+      this.update(dt);
+      this.render();
+      requestAnimationFrame((nextTs) => this.loop(nextTs));
+    }
+  };
+
+  global.addEventListener('DOMContentLoaded', () => {
+    RS.Game.init();
+  });
+})(window);

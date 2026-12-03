@@ -1,0 +1,61 @@
+:root {
+  --bg-deep: #0b1613;
+  --panel-bg: rgba(14, 29, 24, 0.88);
+  --panel-border: rgba(56, 211, 153, 0.45);
+  --gold: #f4b643;
+  --gold-strong: #e38b29;
+  --cyan: #38d399;
+  --emerald: #2bb673;
+  --danger: #ff5c6c;
+  --warning: #ffaa3b;
+  --text-light: #f4f1ea;
+  --text-muted: #aac0b6;
+  --font-display: "Arial Black", "Impact", "Trebuchet MS", sans-serif;
+  --font-body: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--text-light);
+  font-family: var(--font-body);
+  overscroll-behavior: none;
+}
+
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.hidden {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
