@@ -58,6 +58,16 @@
       theme: 'canopy',
       summary: 'Single-screen training layout. Attach to anchors and swing across gaps with zero time pressure.'
     },
+    {
+      id: 2,
+      name: 'Clockwork Gorge',
+      difficulty: 'Medium',
+      timeLimit: 60,
+      targetTime: 38,
+      totalGems: 6,
+      theme: 'clockwork',
+      summary: 'Moving blockers, tighter landing ledges, and a 60s countdown clock.'
     }
+  ];
   ];
 })(window);

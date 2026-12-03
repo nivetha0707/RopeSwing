@@ -162,28 +162,47 @@
     renderBackground(ctx) {
       const w = this.viewWidth;
       const h = this.viewHeight;
+      const isClockwork = this.theme === 'clockwork';
 
+      // Sky gradient
       const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, '#0f2842');
-      sky.addColorStop(0.48, '#1e5468');
-      sky.addColorStop(0.82, '#4f8c7b');
-      sky.addColorStop(1, '#10242c');
+      if (isClockwork) {
+        sky.addColorStop(0, '#181432');
+        sky.addColorStop(0.45, '#3b2452');
+        sky.addColorStop(0.82, '#8b434b');
+        sky.addColorStop(1, '#1a1126');
+      } else {
+        sky.addColorStop(0, '#0f2842');
+        sky.addColorStop(0.48, '#1e5468');
+        sky.addColorStop(0.82, '#4f8c7b');
+        sky.addColorStop(1, '#10242c');
+      }
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
+      // Sun / Moon glow
       ctx.save();
-      const sunGlow = ctx.createRadialGradient(280, 155, 12, 280, 155, 190);
-      sunGlow.addColorStop(0, 'rgba(255, 244, 175, 0.65)');
-      sunGlow.addColorStop(0.4, 'rgba(130, 235, 210, 0.18)');
-      sunGlow.addColorStop(1, 'rgba(130, 235, 210, 0)');
+      const sunX = isClockwork ? 980 : 280;
+      const sunY = isClockwork ? 185 : 155;
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 190);
+      if (isClockwork) {
+        sunGlow.addColorStop(0, 'rgba(255, 190, 110, 0.55)');
+        sunGlow.addColorStop(0.4, 'rgba(255, 115, 90, 0.22)');
+        sunGlow.addColorStop(1, 'rgba(255, 115, 90, 0)');
+      } else {
+        sunGlow.addColorStop(0, 'rgba(255, 244, 175, 0.65)');
+        sunGlow.addColorStop(0.4, 'rgba(130, 235, 210, 0.18)');
+        sunGlow.addColorStop(1, 'rgba(130, 235, 210, 0)');
+      }
       ctx.fillStyle = sunGlow;
       ctx.beginPath();
-      ctx.arc(280, 155, 190, 0, Math.PI * 2);
+      ctx.arc(sunX, sunY, 190, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
+      // Distant background arches / clockwork silhouettes or canopy ridges
       ctx.save();
-      ctx.fillStyle = 'rgba(16, 46, 56, 0.5)';
+      ctx.fillStyle = isClockwork ? 'rgba(30, 18, 45, 0.55)' : 'rgba(16, 46, 56, 0.5)';
       ctx.beginPath();
       ctx.moveTo(0, h);
       ctx.lineTo(0, 440);
@@ -197,12 +216,28 @@
       ctx.lineTo(w, h);
       ctx.closePath();
       ctx.fill();
+
+      if (isClockwork) {
+        // Subtle giant distant gears in Clockwork Gorge
+        this.drawDistantGear(ctx, 260, 360, 92, 12, this.time * 0.18);
+        this.drawDistantGear(ctx, 975, 315, 118, 14, -this.time * 0.14);
+      } else {
+        // Subtle distant jungle canopy pillars
+        ctx.fillStyle = 'rgba(14, 38, 44, 0.42)';
+        const pillars = [120, 460, 790, 1080];
+        for (let i = 0; i < pillars.length; i++) {
+          ctx.fillRect(pillars[i], 280, 36, h - 280);
+        }
+      }
       ctx.restore();
 
+      // Drifting clouds
       ctx.save();
       for (let i = 0; i < this.clouds.length; i++) {
         const c = this.clouds[i];
-        ctx.fillStyle = `rgba(220, 250, 245, ${c.alpha})`;
+        ctx.fillStyle = isClockwork
+          ? `rgba(255, 195, 165, ${c.alpha})`
+          : `rgba(220, 250, 245, ${c.alpha})`;
         ctx.beginPath();
         ctx.ellipse(c.x, c.y, c.w * 0.5, c.h * 0.5, 0, 0, Math.PI * 2);
         ctx.ellipse(c.x - c.w * 0.25, c.y + 6, c.w * 0.32, c.h * 0.4, 0, 0, Math.PI * 2);
@@ -211,16 +246,48 @@
       }
       ctx.restore();
 
+      // Ambient motes
       ctx.save();
       for (let i = 0; i < this.motes.length; i++) {
         const m = this.motes[i];
         const pulse = 0.35 + 0.35 * Math.sin(this.time * 2.2 + m.phase);
-        ctx.fillStyle = `rgba(175, 255, 225, ${pulse})`;
+        ctx.fillStyle = isClockwork
+          ? `rgba(255, 198, 120, ${pulse})`
+          : `rgba(175, 255, 225, ${pulse})`;
         ctx.beginPath();
         ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
-    }
+
+      // Deep canyon abyss fog at bottom
+      const abyss = ctx.createLinearGradient(0, h - 125, 0, h);
+      abyss.addColorStop(0, 'rgba(8, 12, 22, 0)');
+      abyss.addColorStop(1, 'rgba(8, 10, 18, 0.9)');
+      ctx.fillStyle = abyss;
+      ctx.fillRect(0, h - 125, w, 125);
+    },
+
+
+    drawDistantGear(ctx, cx, cy, radius, teeth, angle) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.strokeStyle = 'rgba(255, 175, 115, 0.12)';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 175, 115, 0.08)';
+      for (let i = 0; i < teeth; i++) {
+        const a = (Math.PI * 2 * i) / teeth;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.fillRect(-7, -radius, 14, 22);
+        ctx.restore();
+      }
+      ctx.restore();
+    },
   };
 })(window);

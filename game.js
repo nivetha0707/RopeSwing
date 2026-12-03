@@ -58,6 +58,7 @@
       this.currentLevelId = levelId || 1;
       this.currentLevelInfo = RS.LEVEL_CATALOG.find((l) => l.id === this.currentLevelId) || RS.LEVEL_CATALOG[0];
       this.currentLevelData = RS.Levels.get(this.currentLevelId);
+      RS.World.theme = this.currentLevelData.theme;
       this.elapsedTime = 0;
       this.score = 0;
       RS.Obstacles.reset(this.currentLevelData);
@@ -156,7 +157,7 @@
       if (this.state === RS.STATES.MENU || this.state === RS.STATES.LEVEL_SELECT) {
         RS.World.renderMenuShowcase(ctx, ch > cw);
       } else if (this.state === RS.STATES.PLAYING) {
-        RS.Obstacles.render(ctx);
+        RS.Obstacles.render(ctx, RS.World.theme);
         RS.Entities.render(ctx, RS.Player);
         RS.Player.render(ctx);
       }
