@@ -59,7 +59,6 @@ body {
   visibility: hidden !important;
 }
 
-
 /* Shared Tactile Platformer Buttons */
 .game-btn {
   display: inline-flex;
@@ -502,7 +501,6 @@ body {
   color: var(--gold);
 }
 
-
 /* Settings & Confirm */
 .settings-header {
   text-align: left;
@@ -601,7 +599,6 @@ body {
   margin-top: 8px;
 }
 
-
 /* Summary Grids & Achievements */
 .medal-badge {
   display: inline-block;
@@ -643,6 +640,94 @@ body {
   color: var(--gold);
 }
 
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  max-height: 52dvh;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.achievement-card {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(16, 31, 26, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  opacity: 0.68;
+}
+
+.achievement-card.unlocked {
+  opacity: 1;
+  border-color: var(--cyan);
+  background: rgba(20, 44, 35, 0.92);
+}
+
+.ach-icon {
+  font-size: 1.3rem;
+  color: var(--gold);
+}
+
+.ach-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--gold);
+}
+
+.ach-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ach-status {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.victory-levels-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.victory-level-pill {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(16, 35, 29, 0.88);
+  border: 1px solid rgba(56, 211, 153, 0.32);
+  font-size: 0.85rem;
+}
+
+.victory-achievements-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.ach-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 216, 107, 0.18);
+  border: 1px solid rgba(255, 216, 107, 0.45);
+  color: var(--gold);
+  font-size: 0.76rem;
+}
+
+.victory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
 
 /* Gameplay HUD */
 .hud {
@@ -769,7 +854,6 @@ body {
   background: rgba(255, 255, 255, 0.15);
 }
 
-
 .stat-item.timer-warn .stat-value {
   color: var(--warning);
 }
@@ -790,7 +874,6 @@ body {
     transform: scale(1.12);
   }
 }
-
 
 .chain-item .stat-value {
   color: var(--gold);
@@ -957,7 +1040,6 @@ body.is-touch .tutorial-banner {
   color: var(--text-muted);
   white-space: nowrap;
 }
-
 
 /* Mobile Touch Controls */
 .touch-controls {

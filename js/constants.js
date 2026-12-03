@@ -69,5 +69,13 @@
       summary: 'Moving blockers, tighter landing ledges, and a 60s countdown clock.'
     }
   ];
+
+  RS.ACHIEVEMENTS_CATALOG = [
+    { id: 'first_swing', name: 'First Swing', desc: 'Complete Level 1: Canopy Crossing.', target: 1 },
+    { id: 'gorge_conqueror', name: 'Gorge Conqueror', desc: 'Complete Level 2: Clockwork Gorge.', target: 1 },
+    { id: 'chain_master', name: 'Chain Master', desc: 'Chain 2 or more anchors mid-air without landing.', target: 1 },
+    { id: 'gem_collector', name: 'Gem Hunter', desc: 'Collect all 6 gems in a single run.', target: 6 },
+    { id: 'untouchable', name: 'Clean Crossing', desc: 'Complete either level without losing a life.', target: 1 },
+    { id: 'speed_swinger', name: 'Beat the Clock', desc: 'Clear Level 2 with at least 20 seconds remaining.', target: 1 }
   ];
 })(window);
