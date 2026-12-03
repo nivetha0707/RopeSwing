@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Rope Swing</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261203a" />
 </head>
 <body>
   <div id="game-container">
@@ -80,14 +80,44 @@
         <button type="button" id="btn-intro-dismiss" class="game-btn primary-btn compact-btn">START SWINGING</button>
       </div>
 
-
+      <!-- Bottom Tutorial / Hint Bar + Mobile Touch Controls -->
       <div class="hud-bottom-area">
+        <div id="touch-controls" class="touch-controls" aria-label="Touch Platformer Controls">
+          <div class="touch-dpad">
+            <button type="button" id="touch-left" class="touch-dir-btn" aria-label="Move Left">
+              <svg class="touch-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button type="button" id="touch-right" class="touch-dir-btn" aria-label="Move Right">
+              <svg class="touch-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+          <div class="touch-actions">
+            <button type="button" id="touch-jump" class="touch-action-btn jump-btn" aria-label="Jump">
+              <svg class="touch-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+              <span id="touch-jump-label">JUMP</span>
+            </button>
+            <button type="button" id="touch-swing" class="touch-action-btn swing-btn" aria-label="Attach and Swing Rope">
+              <svg class="touch-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="5" r="2.5"></circle>
+                <line x1="12" y1="7.5" x2="17" y2="17"></line>
+                <circle cx="17.5" cy="18.5" r="2.5" fill="currentColor"></circle>
+              </svg>
+              <span id="touch-swing-label">SWING</span>
+            </button>
+          </div>
+        </div>
+
         <div class="hud-bottom-stack">
           <div class="tutorial-banner hidden" id="tutorial-banner">
             <span id="tutorial-text"></span>
             <button type="button" id="btn-tutorial-dismiss" class="tutorial-close" aria-label="Dismiss tip">✕</button>
           </div>
-          <div class="hud-bottom-hint" id="hud-hint">
           <div class="hud-bottom-hint" id="hud-hint">
             A/D or Arrows Move &amp; Pump · W/↑ Jump · Hold Space or Click Swing · R Restart · Esc Pause · F3 Debug
           </div>
@@ -95,25 +125,104 @@
       </div>
     </div>
 
+    <!-- Landscape Warning Overlay (Mobile Portrait Gameplay) -->
+    <div id="rotate-overlay" class="screen-overlay rotate-overlay hidden" role="dialog" aria-modal="true" aria-label="Rotate Device to Landscape">
+      <div class="rotate-stage">
+        <div class="rotate-anim" aria-hidden="true">
+          <svg class="rotate-stage-svg" viewBox="0 0 112 76" fill="none">
+            <!-- Ghost upright portrait outline -->
+            <rect x="14" y="10" width="28" height="50" rx="5" stroke="rgba(170, 192, 182, 0.35)" stroke-width="2" stroke-dasharray="4 3" />
+            <!-- Curved turn arrow -->
+            <path d="M46 18 C56 10, 68 12, 74 20" stroke="#f4b643" stroke-width="2.4" stroke-linecap="round" />
+            <polyline points="75 13 75 21 67 21" stroke="#f4b643" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Target landscape arena screen -->
+            <g class="rotate-landscape-card">
+              <rect x="44" y="26" width="58" height="38" rx="6" fill="#0d1e18" stroke="#38d399" stroke-width="2.5" />
+              <circle cx="73" cy="34" r="3.5" fill="#10221c" stroke="#38d399" stroke-width="1.8" />
+              <g class="rotate-mini-rope">
+                <line x1="73" y1="37" x2="83" y2="52" stroke="#f4b643" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="84" cy="54" r="3.2" fill="#38d399" />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <h2 class="rotate-title">ROTATE TO LANDSCAPE</h2>
+        <p class="rotate-subtitle">Please turn your device horizontally for the single-screen arena.</p>
+        <button type="button" id="btn-lock-landscape" class="game-btn primary-btn rotate-fs-btn">ROTATE &amp; ENTER FULLSCREEN</button>
+        <p class="rotate-hint hidden" id="rotate-lock-hint">Please turn your phone sideways — auto-rotate is locked in this browser.</p>
+      </div>
+    </div>
 
     <!-- Main Menu Overlay -->
     <div id="screen-menu" class="screen-overlay active" role="dialog" aria-label="Main Menu">
-      <button type="button" id="btn-sound" class="icon-fab sound-fab" aria-label="Sound On">
-        <svg class="svg-icon icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon></svg>
-        <svg class="svg-icon icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+      <button type="button" id="btn-sound" class="icon-fab sound-fab has-tooltip" data-tooltip="Sound On" data-tooltip-pos="bottom" aria-label="Sound On">
+        <svg class="svg-icon icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="svg-icon icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
       </button>
+
       <div class="menu-command-card">
         <div class="menu-hero">
           <div class="game-badge">G0031 · 2D PLATFORMER</div>
           <h1 class="game-title">ROPE <span>SWING</span></h1>
           <div class="title-slash-bar" aria-hidden="true"></div>
           <p class="game-subtitle">Latch onto overhead anchors, pump pendulum momentum, and clear canyon gaps.</p>
+          <div class="menu-stats-badge" id="menu-stats-badge">LEVELS CLEARED: 0/2 · BEST SCORE: 0</div>
         </div>
+
         <nav class="menu-actions-panel" aria-label="Primary Menu">
-          <button type="button" id="btn-play" class="game-btn primary-btn hero-play-btn"><span>START SWINGING</span></button>
+          <button type="button" id="btn-play" class="game-btn primary-btn hero-play-btn">
+            <svg class="svg-icon play-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <span>START SWINGING</span>
+          </button>
+
           <div class="menu-tile-grid">
-            <button type="button" id="btn-level-select" class="game-btn menu-tile-btn"><span>COURSES</span></button>
-            <button type="button" id="btn-instructions" class="game-btn menu-tile-btn"><span>CONTROLS</span></button>
+            <button type="button" id="btn-level-select" class="game-btn menu-tile-btn">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                <line x1="8" y1="2" x2="8" y2="18"></line>
+                <line x1="16" y1="6" x2="16" y2="22"></line>
+              </svg>
+              <span>COURSES</span>
+            </button>
+
+            <button type="button" id="btn-achievements" class="game-btn menu-tile-btn">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                <path d="M4 22h16"></path>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+              </svg>
+              <span>TROPHIES</span>
+            </button>
+
+            <button type="button" id="btn-instructions" class="game-btn menu-tile-btn">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span>CONTROLS</span>
+            </button>
+
+            <button type="button" id="btn-settings" class="game-btn menu-tile-btn">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.44 1.09H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              <span>SETTINGS</span>
+            </button>
           </div>
         </nav>
       </div>
@@ -123,9 +232,72 @@
     <div id="screen-level-select" class="screen-overlay hidden" role="dialog" aria-label="Level Select">
       <div class="modal-card wide-card">
         <h2 class="modal-title">SELECT COURSE</h2>
+        <p class="modal-subtitle">Master rope swinging in Level 1, then beat the moving blockers in Level 2.</p>
         <div id="level-cards-grid" class="level-grid"></div>
         <div class="modal-footer">
           <button type="button" id="btn-levels-back" class="game-btn secondary-btn">BACK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Achievements Overlay -->
+    <div id="screen-achievements" class="screen-overlay hidden" role="dialog" aria-label="Achievements">
+      <div class="modal-card wide-card">
+        <h2 class="modal-title">ACHIEVEMENTS</h2>
+        <p class="modal-subtitle">Complete Rope Swing challenges across both courses.</p>
+        <div id="achievements-grid" class="achievements-grid"></div>
+        <div class="modal-footer">
+          <button type="button" id="btn-achievements-back" class="game-btn secondary-btn">BACK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Overlay -->
+    <div id="screen-settings" class="screen-overlay hidden" role="dialog" aria-label="Settings">
+      <div class="modal-card settings-card">
+        <div class="settings-header">
+          <span class="settings-kicker">AUDIO &amp; SYSTEM</span>
+          <h2 class="modal-title">SETTINGS</h2>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-group">
+            <div class="setting-group-label">SOUND MIXER</div>
+            <div class="setting-row">
+              <div class="setting-head">
+                <label for="slider-music-vol">Music Volume <span class="vol-pill" id="label-music-vol">65%</span></label>
+                <button type="button" id="btn-toggle-music" class="game-btn mini-toggle-btn">MUSIC: ON</button>
+              </div>
+              <input type="range" id="slider-music-vol" min="0" max="100" value="65" />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-head">
+                <label for="slider-sfx-vol">Sound Effects <span class="vol-pill" id="label-sfx-vol">80%</span></label>
+                <button type="button" id="btn-toggle-sfx" class="game-btn mini-toggle-btn">SFX: ON</button>
+              </div>
+              <input type="range" id="slider-sfx-vol" min="0" max="100" value="80" />
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-group-label">DISPLAY &amp; SAVE DATA</div>
+            <div class="settings-actions-grid">
+              <button type="button" id="btn-toggle-fullscreen" class="game-btn grid-action-btn">ENTER FULLSCREEN</button>
+              <button type="button" id="btn-reset-save" class="game-btn danger-btn grid-action-btn">RESET SAVE DATA</button>
+            </div>
+            <div id="reset-save-confirm" class="confirm-box hidden">
+              <span>Erase all unlocked levels, best scores, times, and achievements?</span>
+              <div class="confirm-actions">
+                <button type="button" id="btn-reset-save-yes" class="game-btn danger-btn compact-btn">ERASE DATA</button>
+                <button type="button" id="btn-reset-save-no" class="game-btn secondary-btn compact-btn">CANCEL</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer compact-footer">
+          <button type="button" id="btn-settings-back" class="game-btn primary-btn full-footer-btn">DONE</button>
         </div>
       </div>
     </div>
@@ -136,11 +308,36 @@
         <h2 class="modal-title">HOW TO PLAY</h2>
         <ul class="instructions-list">
           <li><span class="key-pill">A / D or ← / →</span> Run on ledges and pump momentum while swinging</li>
-          <li><span class="key-pill">W or ↑</span> Jump from platforms</li>
+          <li><span class="key-pill">W or ↑</span> Jump from platforms (also detaches with an upward hop)</li>
           <li><span class="key-pill">Hold Space / Click</span> Attach rope to the highlighted anchor; release to launch!</li>
+          <li><span class="key-pill">Chain Anchors</span> Re-attach mid-air to another anchor for bonus points</li>
+          <li><span class="key-pill">Avoid Blockers</span> Level 2 adds moving blockers &amp; a 60s countdown timer</li>
         </ul>
+        <p class="instructions-note">Shortcuts: <kbd>R</kbd> Restart · <kbd>Esc</kbd> Pause · <kbd>F3</kbd> Collision Debug</p>
         <div class="modal-footer">
           <button type="button" id="btn-instructions-back" class="game-btn secondary-btn">BACK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="screen-pause" class="screen-overlay hidden" role="dialog" aria-label="Game Paused">
+      <div class="modal-card compact-card">
+        <h2 class="modal-title">GAME PAUSED</h2>
+        <p class="modal-subtitle">Catch your breath before the next swing.</p>
+        <div class="vertical-actions">
+          <button type="button" id="btn-resume" class="game-btn primary-btn">RESUME</button>
+          <button type="button" id="btn-pause-restart" class="game-btn">RESTART LEVEL</button>
+          <div id="pause-restart-confirm" class="confirm-box hidden">
+            <span>Restart current level from the beginning?</span>
+            <div class="confirm-actions">
+              <button type="button" id="btn-restart-confirm-yes" class="game-btn primary-btn compact-btn">CONFIRM</button>
+              <button type="button" id="btn-restart-confirm-no" class="game-btn secondary-btn compact-btn">CANCEL</button>
+            </div>
+          </div>
+          <button type="button" id="btn-pause-settings" class="game-btn">SETTINGS</button>
+          <button type="button" id="btn-pause-levels" class="game-btn">LEVEL SELECT</button>
+          <button type="button" id="btn-pause-menu" class="game-btn secondary-btn">MAIN MENU</button>
         </div>
       </div>
     </div>
@@ -173,20 +370,38 @@
       </div>
     </div>
 
+    <!-- Final Victory Overlay -->
+    <div id="screen-victory" class="screen-overlay hidden" role="dialog" aria-label="Victory">
+      <div class="modal-card wide-card">
+        <div class="medal-badge" id="victory-medal">CANYON CHAMPION</div>
+        <h2 class="modal-title gold-text">CONGRATULATIONS!</h2>
+        <p class="modal-subtitle">You mastered every anchor and conquered Rope Swing!</p>
+        <div class="summary-grid" id="victory-stats"></div>
+        <div class="victory-levels-list" id="victory-levels-list"></div>
+        <div class="victory-achievements-wrap" id="victory-achievements-list"></div>
+        <div class="menu-buttons victory-actions">
+          <button type="button" id="btn-victory-again" class="game-btn primary-btn">PLAY AGAIN</button>
+          <button type="button" id="btn-victory-levels" class="game-btn">LEVEL SELECT</button>
+          <button type="button" id="btn-victory-achievements" class="game-btn">ACHIEVEMENTS</button>
+          <button type="button" id="btn-victory-menu" class="game-btn secondary-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script defer src="js/constants.js"></script>
-  <script defer src="js/save.js"></script>
-  <script defer src="js/audio.js"></script>
-  <script defer src="js/input.js"></script>
-  <script defer src="js/physics.js"></script>
-  <script defer src="js/world.js"></script>
-  <script defer src="js/entities.js"></script>
-  <script defer src="js/obstacles.js"></script>
-  <script defer src="js/levels.js"></script>
-  <script defer src="js/player.js"></script>
-  <script defer src="js/hud.js"></script>
-  <script defer src="js/ui.js"></script>
-  <script defer src="game.js"></script>
+  <!-- Ordered classic scripts for full offline file:// compatibility -->
+  <script defer src="js/constants.js?v=20261203a"></script>
+  <script defer src="js/save.js?v=20261203a"></script>
+  <script defer src="js/audio.js?v=20261203a"></script>
+  <script defer src="js/input.js?v=20261203a"></script>
+  <script defer src="js/physics.js?v=20261203a"></script>
+  <script defer src="js/world.js?v=20261203a"></script>
+  <script defer src="js/entities.js?v=20261203a"></script>
+  <script defer src="js/obstacles.js?v=20261203a"></script>
+  <script defer src="js/levels.js?v=20261203a"></script>
+  <script defer src="js/player.js?v=20261203a"></script>
+  <script defer src="js/hud.js?v=20261203a"></script>
+  <script defer src="js/ui.js?v=20261203a"></script>
+  <script defer src="game.js?v=20261203a"></script>
 </body>
 </html>
