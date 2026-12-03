@@ -19,6 +19,7 @@
 
       RS.SaveSystem.load();
       RS.AudioManager.init();
+      RS.HUD.init();
       RS.UI.init(this);
       this.handleResize();
       RS.World.init(RS.GAME_INFO.virtualWidth, RS.GAME_INFO.virtualHeight);
@@ -36,7 +37,15 @@
     setState(newState) {
       this.state = newState;
       if (newState !== RS.STATES.PLAYING) RS.Input.clear();
+      RS.HUD.setVisible(newState === RS.STATES.PLAYING || newState === RS.STATES.PAUSED);
       RS.UI.updateState(newState);
+    },
+
+    restartLevel() {
+      RS.Player.reset(88, 446);
+      this.elapsedTime = 0;
+      this.score = 0;
+      RS.HUD.showNotice('Level Restarted', 1.2);
     },
 
     handleResize() {
@@ -56,6 +65,8 @@
     update(dt) {
       RS.World.update(dt);
       if (this.state === RS.STATES.PLAYING) {
+        this.elapsedTime = (this.elapsedTime || 0) + dt;
+        RS.HUD.update(dt, this, RS.Player);
         RS.Player.update(dt, [{ x: 28, y: 490, w: 320, h: 230 }], RS.GAME_INFO.virtualWidth);
       RS.Entities.update(dt, RS.Player);
       }

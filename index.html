@@ -10,6 +10,79 @@
   <div id="game-container">
     <canvas id="game-canvas" aria-label="Rope Swing Game Canvas"></canvas>
 
+    <!-- Gameplay HUD -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-top">
+        <!-- Left Cluster: Level Info + Objective -->
+        <div class="hud-cluster hud-left">
+          <div class="hud-panel level-panel">
+            <div class="level-tag" id="hud-level-number">LEVEL 1</div>
+            <div class="level-title" id="hud-level-name">CANOPY CROSSING</div>
+          </div>
+          <div class="hud-panel objective-panel">
+            <div class="panel-label">OBJECTIVE</div>
+            <div class="objective-text" id="hud-objective-text">Attach to anchors and swing to the Exit Gate.</div>
+          </div>
+        </div>
+
+        <!-- Center Cluster: Score, Gems, Timer, Chain -->
+        <div class="hud-cluster hud-center">
+          <div class="hud-panel stats-panel">
+            <div class="stat-item">
+              <span class="stat-icon star-gold" aria-hidden="true">★</span>
+              <span class="stat-label">SCORE</span>
+              <span class="stat-value" id="hud-score">0</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-icon gem-cyan" aria-hidden="true">◆</span>
+              <span class="stat-label">GEMS</span>
+              <span class="stat-value" id="hud-gems">0 / 6</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item" id="hud-timer-wrap">
+              <span class="stat-icon" aria-hidden="true">◷</span>
+              <span class="stat-label" id="hud-timer-label">TIME</span>
+              <span class="stat-value" id="hud-timer">00:00</span>
+            </div>
+            <div class="stat-divider chain-divider hidden" id="hud-chain-divider"></div>
+            <div class="stat-item chain-item hidden" id="hud-chain-wrap">
+              <span class="stat-icon" aria-hidden="true">⚡</span>
+              <span class="stat-label">CHAIN</span>
+              <span class="stat-value" id="hud-chain">x2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Cluster: Lives & Controls -->
+        <div class="hud-cluster hud-right">
+          <div class="hud-panel vitals-panel">
+            <div class="lives-row">
+              <span class="vital-label">LIVES</span>
+              <div class="hearts-container" id="hud-lives"></div>
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button type="button" id="btn-hud-restart" class="hud-icon-btn" title="Restart Level (R)" aria-label="Restart Level">↺</button>
+            <button type="button" id="btn-hud-pause" class="hud-icon-btn" title="Pause Game (Esc)" aria-label="Pause Game">❚❚</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Notice Toast -->
+      <div class="hud-notice hidden" id="hud-notice" role="status" aria-live="polite"></div>
+
+      <div class="hud-bottom-area">
+        <div class="hud-bottom-stack">
+          <div class="hud-bottom-hint" id="hud-hint">
+            A/D or Arrows Move &amp; Pump · W/↑ Jump · Hold Space or Click Swing · R Restart · Esc Pause · F3 Debug
+          </div>
+        </div>
+      </div>
+    </div>
+
+
     <!-- Main Menu Overlay -->
     <div id="screen-menu" class="screen-overlay active" role="dialog" aria-label="Main Menu">
       <button type="button" id="btn-sound" class="icon-fab sound-fab" aria-label="Sound On">
@@ -68,6 +141,7 @@
   <script defer src="js/world.js"></script>
   <script defer src="js/entities.js"></script>
   <script defer src="js/player.js"></script>
+  <script defer src="js/hud.js"></script>
   <script defer src="js/ui.js"></script>
   <script defer src="game.js"></script>
 </body>
