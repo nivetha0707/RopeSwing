@@ -1,0 +1,10 @@
+{
+  "name": "Rope Swing (G0031)",
+  "short_name": "Rope Swing",
+  "description": "Attach a rope to anchor points and swing across canyon gaps.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "theme_color": "#0b1613",
+  "background_color": "#0b1613"
+}
