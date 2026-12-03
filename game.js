@@ -7,6 +7,11 @@
     canvas: null,
     ctx: null,
     state: RS.STATES.MENU,
+    currentLevelId: 1,
+    currentLevelInfo: RS.LEVEL_CATALOG[0],
+    currentLevelData: null,
+    elapsedTime: 0,
+    score: 0,
     lastFrameTime: 0,
     viewScale: 1,
     viewOffsetX: 0,
@@ -41,6 +46,19 @@
       RS.UI.updateState(newState);
     },
 
+    startLevel(levelId) {
+      this.currentLevelId = levelId || 1;
+      this.currentLevelInfo = RS.LEVEL_CATALOG.find((l) => l.id === this.currentLevelId) || RS.LEVEL_CATALOG[0];
+      this.currentLevelData = RS.Levels.get(this.currentLevelId);
+      this.elapsedTime = 0;
+      this.score = 0;
+      RS.Obstacles.reset(this.currentLevelData);
+      RS.Entities.reset(this.currentLevelData);
+      RS.Player.reset(this.currentLevelData.spawn.x, this.currentLevelData.spawn.y);
+      RS.HUD.resetRun(this.currentLevelInfo, this.currentLevelData);
+      this.setState(RS.STATES.PLAYING);
+    },
+
     restartLevel() {
       RS.Player.reset(88, 446);
       this.elapsedTime = 0;
@@ -67,8 +85,8 @@
       if (this.state === RS.STATES.PLAYING) {
         this.elapsedTime = (this.elapsedTime || 0) + dt;
         RS.HUD.update(dt, this, RS.Player);
-        RS.Player.update(dt, [{ x: 28, y: 490, w: 320, h: 230 }], RS.GAME_INFO.virtualWidth);
-      RS.Entities.update(dt, RS.Player);
+        RS.Player.update(dt, RS.Obstacles.platforms, RS.GAME_INFO.virtualWidth);
+      RS.Entities.update(dt, RS.Player, () => this.setState(RS.STATES.LEVEL_COMPLETE));
       }
       RS.Input.consumeFrameEdges();
     },
@@ -86,6 +104,7 @@
       if (this.state === RS.STATES.MENU || this.state === RS.STATES.LEVEL_SELECT) {
         RS.World.renderMenuShowcase(ctx, ch > cw);
       } else if (this.state === RS.STATES.PLAYING) {
+        RS.Obstacles.render(ctx);
         RS.Entities.render(ctx, RS.Player);
         RS.Player.render(ctx);
       }

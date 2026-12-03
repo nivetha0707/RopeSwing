@@ -14,6 +14,7 @@
     MENU: 'MENU',
     LEVEL_SELECT: 'LEVEL_SELECT',
     INSTRUCTIONS: 'INSTRUCTIONS',
+    ACHIEVEMENTS: 'ACHIEVEMENTS',
     SETTINGS: 'SETTINGS',
     PLAYING: 'PLAYING',
     PAUSED: 'PAUSED',
@@ -45,4 +46,18 @@
     maxLives: 3,
     pitFallY: 758
   };
+
+  RS.LEVEL_CATALOG = [
+    {
+      id: 1,
+      name: 'Canopy Crossing',
+      difficulty: 'Training',
+      timeLimit: null,
+      targetTime: 35,
+      totalGems: 6,
+      theme: 'canopy',
+      summary: 'Single-screen training layout. Attach to anchors and swing across gaps with zero time pressure.'
+    },
+    }
+  ];
 })(window);

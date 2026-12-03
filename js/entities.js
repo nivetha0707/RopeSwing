@@ -5,6 +5,7 @@
 
   RS.Entities = {
     anchors: [],
+    portal: null,
     targetAnchor: null,
     lastReleasedAnchorId: null,
     regrabTimer: 0,
@@ -17,6 +18,7 @@
 
     reset(levelDef) {
       this.anchors = (levelDef.anchors || []).map((a) => ({ ...a }));
+      this.portal = levelDef.portal ? { ...levelDef.portal, r: levelDef.portal.r || 34 } : null;
       this.targetAnchor = null;
       this.animTime = 0;
     },
@@ -39,8 +41,11 @@
       return best;
     },
 
-    update(dt, player) {
+    update(dt, player, onPortalReached) {
       this.animTime += dt;
+      if (this.portal && RS.Physics.aabbCircleOverlap(player, this.portal) && onPortalReached) {
+        onPortalReached(this.portal);
+      }
       if (this.regrabTimer > 0) this.regrabTimer = Math.max(0, this.regrabTimer - dt);
       this.targetAnchor = player.isSwinging ? player.activeAnchor : this.findCandidateAnchor(player);
     },
@@ -83,6 +88,48 @@
         ctx.stroke();
         ctx.restore();
       }
+      // Render Exit Goal Gate
+      if (this.portal) {
+        const p = this.portal;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+
+        const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, 56);
+        aura.addColorStop(0, 'rgba(255, 216, 107, 0.72)');
+        aura.addColorStop(0.5, 'rgba(92, 225, 230, 0.28)');
+        aura.addColorStop(1, 'rgba(92, 225, 230, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, 56, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Outer rotating gate ring
+        ctx.save();
+        ctx.rotate(this.animTime * 1.6);
+        ctx.strokeStyle = '#ffd86b';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([14, 8]);
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Inner portal core
+        ctx.fillStyle = 'rgba(92, 225, 230, 0.28)';
+        ctx.strokeStyle = '#5ce1e6';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r * 0.74, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffd86b';
+        ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('GOAL', 0, -p.r - 10);
+        ctx.restore();
+      }
+
     }
   };
 })(window);
