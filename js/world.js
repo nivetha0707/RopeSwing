@@ -58,6 +58,107 @@
       }
     },
 
+    renderMenuShowcase(ctx, isPortrait) {
+      // Left-side (landscape) or top-centered (portrait) live pendulum rope-swing showcase
+      const ax = isPortrait ? 640 : 345;
+      const ay = isPortrait ? -420 : 165;
+      const len = isPortrait ? 245 : 195;
+      const swingAng = Math.sin(this.time * 2.05) * 0.72;
+      const px = ax + Math.sin(swingAng) * len;
+      const py = ay + Math.cos(swingAng) * len;
+
+      ctx.save();
+
+      if (!isPortrait) {
+        // Flanking showcase canyon ledges on left side of landscape
+        const drawShowcaseLedge = (x, y, w, h) => {
+          ctx.fillStyle = '#3a2a20';
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, [8, 8, 0, 0]);
+          ctx.fill();
+          ctx.fillStyle = '#38b36d';
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, 12, [8, 8, 2, 2]);
+          ctx.fill();
+        };
+        drawShowcaseLedge(85, 485, 130, 235);
+        drawShowcaseLedge(470, 455, 145, 265);
+      }
+
+      // Anchor beam & range arc
+      ctx.strokeStyle = 'rgba(244, 182, 67, 0.32)';
+      ctx.lineWidth = isPortrait ? 4.5 : 3;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay - 700);
+      ctx.lineTo(ax, ay - 12);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(56, 211, 153, 0.28)';
+      ctx.setLineDash([7, 7]);
+      ctx.lineWidth = isPortrait ? 2.4 : 1.8;
+      ctx.beginPath();
+      ctx.arc(ax, ay, len + 25, 0.22 * Math.PI, 0.78 * Math.PI);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Rope
+      ctx.strokeStyle = '#f4b643';
+      ctx.lineWidth = isPortrait ? 5 : 3.5;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      // Anchor ring
+      ctx.fillStyle = '#10221c';
+      ctx.strokeStyle = '#38d399';
+      ctx.lineWidth = isPortrait ? 5 : 3.5;
+      ctx.beginPath();
+      ctx.arc(ax, ay, isPortrait ? 18 : 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f4b643';
+      ctx.beginPath();
+      ctx.arc(ax, ay, isPortrait ? 6.5 : 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Swinging explorer with trailing scarf
+      ctx.translate(px, py);
+      if (isPortrait) ctx.scale(1.45, 1.45);
+      ctx.rotate(-swingAng * 0.85);
+
+      // Scarf trail
+      const dir = Math.cos(this.time * 2.05) >= 0 ? -1 : 1;
+      ctx.strokeStyle = '#ff5c6c';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 12);
+      ctx.quadraticCurveTo(dir * 16, 10 + Math.sin(this.time * 7) * 5, dir * 28, 18);
+      ctx.stroke();
+
+      // Explorer body
+      ctx.fillStyle = '#1f5e53';
+      ctx.strokeStyle = '#f4b643';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-10, 0, 20, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Head & goggles
+      ctx.fillStyle = '#f4d3a1';
+      ctx.beginPath();
+      ctx.arc(0, -7, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#38d399';
+      ctx.fillRect(-7, -11, 14, 4);
+
+      ctx.restore();
+    },
+
+
     renderBackground(ctx) {
       const w = this.viewWidth;
       const h = this.viewHeight;

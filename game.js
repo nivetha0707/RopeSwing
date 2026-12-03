@@ -17,6 +17,9 @@
       this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
       if (!this.canvas || !this.ctx) return;
 
+      RS.SaveSystem.load();
+      RS.AudioManager.init();
+      RS.UI.init(this);
       this.handleResize();
       RS.World.init(RS.GAME_INFO.virtualWidth, RS.GAME_INFO.virtualHeight);
       RS.Input.init();
@@ -24,8 +27,15 @@
       global.addEventListener('resize', () => this.handleResize());
       global.addEventListener('orientationchange', () => setTimeout(() => this.handleResize(), 80));
 
+      this.setState(RS.STATES.MENU);
       this.lastFrameTime = performance.now();
       requestAnimationFrame((ts) => this.loop(ts));
+    },
+
+    setState(newState) {
+      this.state = newState;
+      if (newState !== RS.STATES.PLAYING) RS.Input.clear();
+      RS.UI.updateState(newState);
     },
 
     handleResize() {
@@ -57,6 +67,9 @@
       ctx.translate(this.viewOffsetX, this.viewOffsetY);
       ctx.scale(this.viewScale, this.viewScale);
       RS.World.renderBackground(ctx);
+      if (this.state === RS.STATES.MENU || this.state === RS.STATES.LEVEL_SELECT) {
+        RS.World.renderMenuShowcase(ctx, ch > cw);
+      }
       ctx.restore();
     },
 

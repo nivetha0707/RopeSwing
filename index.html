@@ -9,12 +9,63 @@
 <body>
   <div id="game-container">
     <canvas id="game-canvas" aria-label="Rope Swing Game Canvas"></canvas>
+
+    <!-- Main Menu Overlay -->
+    <div id="screen-menu" class="screen-overlay active" role="dialog" aria-label="Main Menu">
+      <button type="button" id="btn-sound" class="icon-fab sound-fab" aria-label="Sound On">
+        <svg class="svg-icon icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon></svg>
+        <svg class="svg-icon icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+      </button>
+      <div class="menu-command-card">
+        <div class="menu-hero">
+          <div class="game-badge">G0031 · 2D PLATFORMER</div>
+          <h1 class="game-title">ROPE <span>SWING</span></h1>
+          <div class="title-slash-bar" aria-hidden="true"></div>
+          <p class="game-subtitle">Latch onto overhead anchors, pump pendulum momentum, and clear canyon gaps.</p>
+        </div>
+        <nav class="menu-actions-panel" aria-label="Primary Menu">
+          <button type="button" id="btn-play" class="game-btn primary-btn hero-play-btn"><span>START SWINGING</span></button>
+          <div class="menu-tile-grid">
+            <button type="button" id="btn-level-select" class="game-btn menu-tile-btn"><span>COURSES</span></button>
+            <button type="button" id="btn-instructions" class="game-btn menu-tile-btn"><span>CONTROLS</span></button>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Level Select Overlay -->
+    <div id="screen-level-select" class="screen-overlay hidden" role="dialog" aria-label="Level Select">
+      <div class="modal-card wide-card">
+        <h2 class="modal-title">SELECT COURSE</h2>
+        <div id="level-cards-grid" class="level-grid"></div>
+        <div class="modal-footer">
+          <button type="button" id="btn-levels-back" class="game-btn secondary-btn">BACK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instructions Overlay -->
+    <div id="screen-instructions" class="screen-overlay hidden" role="dialog" aria-label="Instructions">
+      <div class="modal-card">
+        <h2 class="modal-title">HOW TO PLAY</h2>
+        <ul class="instructions-list">
+          <li><span class="key-pill">A / D or ← / →</span> Run on ledges and pump momentum while swinging</li>
+          <li><span class="key-pill">W or ↑</span> Jump from platforms</li>
+          <li><span class="key-pill">Hold Space / Click</span> Attach rope to the highlighted anchor; release to launch!</li>
+        </ul>
+        <div class="modal-footer">
+          <button type="button" id="btn-instructions-back" class="game-btn secondary-btn">BACK</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Ordered classic scripts for full offline file:// compatibility -->
   <script defer src="js/constants.js"></script>
+  <script defer src="js/save.js"></script>
+  <script defer src="js/audio.js"></script>
   <script defer src="js/input.js"></script>
   <script defer src="js/world.js"></script>
+  <script defer src="js/ui.js"></script>
   <script defer src="game.js"></script>
 </body>
 </html>
