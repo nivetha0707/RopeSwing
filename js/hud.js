@@ -18,8 +18,14 @@
     elChain: null,
     elLives: null,
     elNotice: null,
+    elIntroBanner: null,
+    elIntroTitle: null,
+    elIntroDesc: null,
+    elTutorialBanner: null,
+    elTutorialText: null,
     noticeQueue: [],
     noticeTimer: 0,
+    tutorialFadeTimer: 0,
     displayedScore: 0,
 
     init() {
@@ -37,36 +43,77 @@
       this.elChain = document.getElementById('hud-chain');
       this.elLives = document.getElementById('hud-lives');
       this.elNotice = document.getElementById('hud-notice');
+      this.elIntroBanner = document.getElementById('level-intro-banner');
+      this.elIntroTitle = document.getElementById('intro-title');
+      this.elIntroDesc = document.getElementById('intro-desc');
+      this.elTutorialBanner = document.getElementById('tutorial-banner');
+      this.elTutorialText = document.getElementById('tutorial-text');
     },
 
     resetRun(levelInfo, levelDef) {
       this.noticeQueue = [];
       this.noticeTimer = 0;
+      this.tutorialFadeTimer = 0;
       this.displayedScore = 0;
+
       if (this.elNotice) {
         this.elNotice.classList.add('hidden');
         this.elNotice.textContent = '';
       }
-      if (this.elLevelNumber && levelInfo) this.elLevelNumber.textContent = 'LEVEL ' + levelInfo.id;
-      if (this.elLevelName && levelInfo) this.elLevelName.textContent = levelInfo.name.toUpperCase();
-      if (this.elObjective && levelDef) this.elObjective.textContent = levelDef.objective;
-      if (this.elTimerLabel) this.elTimerLabel.textContent = levelDef && levelDef.timeLimit ? 'LIMIT' : 'TIME';
+      if (this.elLevelNumber) this.elLevelNumber.textContent = 'LEVEL ' + levelInfo.id;
+      if (this.elLevelName) this.elLevelName.textContent = levelInfo.name.toUpperCase();
+      if (this.elObjective) this.elObjective.textContent = levelDef.objective;
+      if (this.elTimerLabel) this.elTimerLabel.textContent = levelDef.timeLimit ? 'LIMIT' : 'TIME';
+      if (this.elTimerWrap) {
+        this.elTimerWrap.classList.remove('timer-warn', 'timer-danger');
+      }
+      this.hideTutorial();
     },
 
     setVisible(visible) {
       if (!this.elHud) return;
-      this.elHud.classList.toggle('hidden', !visible);
-      this.elHud.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      if (visible) {
+        this.elHud.classList.remove('hidden');
+        this.elHud.setAttribute('aria-hidden', 'false');
+      } else {
+        this.elHud.classList.add('hidden');
+        this.elHud.setAttribute('aria-hidden', 'true');
+      }
     },
 
     formatTime(seconds) {
       const s = Math.max(0, Math.ceil(seconds));
-      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
     },
 
     formatCountUp(seconds) {
       const s = Math.max(0, Math.floor(seconds));
-      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+    },
+
+    showNotice(text, duration) {
+      if (!text) return;
+      this.noticeQueue.push({ text, duration: duration || 2.1 });
+      if (this.noticeTimer <= 0) {
+        this.advanceNotice();
+      }
+    },
+
+    advanceNotice() {
+      if (!this.elNotice) return;
+      if (this.noticeQueue.length === 0) {
+        this.elNotice.classList.add('hidden');
+        this.noticeTimer = 0;
+        return;
+      }
+      const next = this.noticeQueue.shift();
+      this.elNotice.textContent = next.text;
+      this.elNotice.classList.remove('hidden');
+      this.noticeTimer = next.duration;
     },
 
     showIntro(title, desc) {
@@ -92,29 +139,23 @@
       this.tutorialFadeTimer = 0;
     },
 
-
-    showNotice(text, duration) {
-      if (!text) return;
-      this.noticeQueue.push({ text, duration: duration || 2.1 });
-      if (this.noticeTimer <= 0) this.advanceNotice();
-    },
-
-    advanceNotice() {
-      if (!this.elNotice) return;
-      if (this.noticeQueue.length === 0) {
-        this.elNotice.classList.add('hidden');
-        this.noticeTimer = 0;
-        return;
-      }
-      const next = this.noticeQueue.shift();
-      this.elNotice.textContent = next.text;
-      this.elNotice.classList.remove('hidden');
-      this.noticeTimer = next.duration;
-    },
-
     update(dt, game, player) {
-      this.displayedScore = game.score || 0;
+      // Smooth score readout
+      if (this.displayedScore !== game.score) {
+        const diff = game.score - this.displayedScore;
+        const step = Math.ceil(Math.abs(diff) * Math.min(1, dt * 14));
+        this.displayedScore += Math.sign(diff) * step;
+        if (Math.abs(game.score - this.displayedScore) <= 1) {
+          this.displayedScore = game.score;
+        }
+      }
       if (this.elScore) this.elScore.textContent = String(this.displayedScore);
+
+      if (this.elGems && game.currentLevelData) {
+        const total = (game.currentLevelData.gems || []).length;
+        this.elGems.textContent = game.gemsCollected + ' / ' + total;
+      }
+
       if (this.elTimer) {
         if (game.currentLevelData && game.currentLevelData.timeLimit) {
           this.elTimer.textContent = this.formatTime(game.remainingTime);
@@ -133,17 +174,57 @@
         }
       }
 
+      // Chain badge
+      if (this.elChainWrap && this.elChainDivider && this.elChain) {
+        const activeChain = player.swingChainCount >= 2;
+        this.elChainWrap.classList.toggle('hidden', !activeChain);
+        this.elChainDivider.classList.toggle('hidden', !activeChain);
+        if (activeChain) {
+          this.elChain.textContent = 'x' + player.swingChainCount;
+        }
+      }
 
+      // Lives hearts
       if (this.elLives) {
         let html = '';
         for (let i = 0; i < RS.PHYSICS.maxLives; i++) {
-          html += `<span class="heart-icon ${i < player.lives ? 'alive' : 'lost'}" aria-hidden="true">♥</span>`;
+          const alive = i < player.lives;
+          html += `<span class="heart-icon ${alive ? 'alive' : 'lost'}" aria-hidden="true">♥</span>`;
         }
-        this.elLives.innerHTML = html;
+        if (this.elLives.dataset.lives !== String(player.lives)) {
+          this.elLives.dataset.lives = String(player.lives);
+          this.elLives.innerHTML = html;
+        }
       }
+
+      // Touch swing/jump button live state feedback
+      const touchSwingBtn = document.getElementById('touch-swing');
+      const touchSwingLabel = document.getElementById('touch-swing-label');
+      const touchJumpLabel = document.getElementById('touch-jump-label');
+      if (touchSwingBtn) {
+        touchSwingBtn.classList.toggle('is-latched', player.isSwinging);
+      }
+      if (touchSwingLabel) {
+        touchSwingLabel.textContent = player.isSwinging ? 'RELEASE' : 'SWING';
+      }
+      if (touchJumpLabel) {
+        touchJumpLabel.textContent = player.isSwinging ? 'HOP OFF' : 'JUMP';
+      }
+
+      // Notice timer
       if (this.noticeTimer > 0) {
         this.noticeTimer -= dt;
-        if (this.noticeTimer <= 0) this.advanceNotice();
+        if (this.noticeTimer <= 0) {
+          this.advanceNotice();
+        }
+      }
+
+      // Tutorial auto-hide
+      if (this.tutorialFadeTimer > 0) {
+        this.tutorialFadeTimer -= dt;
+        if (this.tutorialFadeTimer <= 0) {
+          this.hideTutorial();
+        }
       }
     },
 
@@ -197,6 +278,5 @@
       ctx.fillText(`GROUNDED: ${player.grounded}  SWING: ${player.isSwinging}  CHAIN: ${player.swingChainCount}`, 24, 134);
       ctx.restore();
     }
-
   };
 })(window);
