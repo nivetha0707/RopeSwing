@@ -15,6 +15,8 @@
     coyoteTimer: 0,
     jumpBufferTimer: 0,
     isSwinging: false,
+    activeAnchor: null,
+    ropeLength: 0,
     lives: RS.PHYSICS.maxLives,
     invulnTimer: 0,
     visualAngle: 0,
@@ -46,6 +48,23 @@
 
     onLifeLost: null,
 
+    attachToAnchor(anchor) {
+      if (!anchor) return false;
+      const handX = this.x + this.w * 0.5;
+      const handY = this.y + 6;
+      this.isSwinging = true;
+      this.activeAnchor = anchor;
+      this.ropeLength = RS.Physics.clamp(Math.hypot(handX - anchor.x, handY - anchor.y), anchor.minLen || 70, anchor.maxLen || 235);
+      this.grounded = false;
+      return true;
+    },
+
+    releaseRope() {
+      if (!this.isSwinging) return;
+      this.isSwinging = false;
+      this.activeAnchor = null;
+    },
+
     loseLife(reason) {
       if (this.invulnTimer > 0) return false;
       this.lives = Math.max(0, this.lives - 1);
@@ -57,6 +76,12 @@
       this.animTime += dt;
       const moveX = RS.Input.getMoveX();
       if (moveX !== 0) this.facing = moveX;
+
+      if (!this.isSwinging && (RS.Input.swingJustPressed || (RS.Input.swingHeld && !this.grounded)) && RS.Entities.targetAnchor) {
+        this.attachToAnchor(RS.Entities.targetAnchor);
+      } else if (this.isSwinging && (RS.Input.swingJustReleased || !RS.Input.swingHeld)) {
+        this.releaseRope();
+      }
 
       if (RS.Input.jumpJustPressed) {
         this.jumpBufferTimer = RS.PHYSICS.jumpBufferTime;
@@ -120,7 +145,20 @@
       }
     },
 
+    renderRope(ctx) {
+      if (!this.isSwinging || !this.activeAnchor) return;
+      ctx.save();
+      ctx.strokeStyle = '#ffd86b';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(this.activeAnchor.x, this.activeAnchor.y);
+      ctx.lineTo(this.x + this.w * 0.5, this.y + 6);
+      ctx.stroke();
+      ctx.restore();
+    },
+
     render(ctx) {
+      this.renderRope(ctx);
       if (this.scarfNodes.length > 1) {
         ctx.save();
         ctx.strokeStyle = '#ff5d73';

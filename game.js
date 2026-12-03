@@ -57,6 +57,7 @@
       RS.World.update(dt);
       if (this.state === RS.STATES.PLAYING) {
         RS.Player.update(dt, [{ x: 28, y: 490, w: 320, h: 230 }], RS.GAME_INFO.virtualWidth);
+      RS.Entities.update(dt, RS.Player);
       }
       RS.Input.consumeFrameEdges();
     },
@@ -74,6 +75,7 @@
       if (this.state === RS.STATES.MENU || this.state === RS.STATES.LEVEL_SELECT) {
         RS.World.renderMenuShowcase(ctx, ch > cw);
       } else if (this.state === RS.STATES.PLAYING) {
+        RS.Entities.render(ctx, RS.Player);
         RS.Player.render(ctx);
       }
       ctx.restore();
