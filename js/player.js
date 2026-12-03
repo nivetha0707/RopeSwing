@@ -28,7 +28,7 @@
     spawnX: 80,
     spawnY: 446,
 
-    reset(spawnX, spawnY) {
+    reset(spawnX, spawnY, keepLives) {
       this.spawnX = spawnX;
       this.spawnY = spawnY;
       this.x = spawnX;
@@ -43,6 +43,7 @@
       this.invulnTimer = 0;
       this.visualAngle = 0;
       this.animTime = 0;
+      if (!keepLives) this.lives = RS.PHYSICS.maxLives;
       this.scarfNodes = [];
       for (let i = 0; i < 5; i++) {
         this.scarfNodes.push({ x: spawnX + this.w * 0.5, y: spawnY + 14 });
@@ -78,6 +79,26 @@
       if (withJumpHop) this.vy = Math.min(this.vy, -420);
       else if (this.vy < 70) this.vy += RS.PHYSICS.releasePopVy;
     },
+
+    respawnAtSpawn() {
+      this.x = this.spawnX;
+      this.y = this.spawnY;
+      this.vx = 0;
+      this.vy = 0;
+      this.facing = 1;
+      this.grounded = false;
+      this.isSwinging = false;
+      this.activeAnchor = null;
+      this.lastAnchorId = null;
+      this.swingChainCount = 0;
+      this.invulnTimer = RS.PHYSICS.invulnDuration;
+      this.visualAngle = 0;
+      for (let i = 0; i < this.scarfNodes.length; i++) {
+        this.scarfNodes[i].x = this.x + this.w * 0.5;
+        this.scarfNodes[i].y = this.y + 14;
+      }
+    },
+
 
     loseLife(reason) {
       if (this.invulnTimer > 0) return false;

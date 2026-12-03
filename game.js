@@ -33,6 +33,7 @@
       RS.UI.init(this);
       this.handleResize();
       RS.World.init(RS.GAME_INFO.virtualWidth, RS.GAME_INFO.virtualHeight);
+      RS.Player.onLifeLost = (reason) => this.handleLifeLost(reason);
       RS.Player.onChainIncrement = (chainCount, anchor) => {
         const bonus = 100 * Math.max(1, chainCount - 1);
         this.score += bonus;
@@ -78,6 +79,16 @@
       this.setState(RS.STATES.PLAYING);
     },
 
+    handleLifeLost(reason) {
+      if (this.state !== RS.STATES.PLAYING) return;
+      if (RS.Player.lives > 0) {
+        RS.Player.respawnAtSpawn();
+        RS.HUD.showNotice('Life Lost — ' + RS.Player.lives + ' Remaining!', 1.8);
+      } else {
+        this.triggerGameOver(reason || 'Out of Lives!');
+      }
+    },
+
     dismissIntro() {
       if (this.state === RS.STATES.PLAYING) {
         this.introTimer = 0;
@@ -107,6 +118,7 @@
     },
 
     restartLevel() {
+      RS.Player.onLifeLost = (reason) => this.handleLifeLost(reason);
       RS.Player.onChainIncrement = (chainCount, anchor) => {
         const bonus = 100 * Math.max(1, chainCount - 1);
         this.score += bonus;
